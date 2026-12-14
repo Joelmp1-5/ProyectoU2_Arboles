@@ -95,7 +95,7 @@ Al momento de crear la carpeta donde se ubicara el proyecto y poder hacer uso de
     </tr>
   </table>
 
-* Ahora, hay que dirigirse en la pestaña `Settings` y la opcion de `Compiler`
+* Ahora en la ventana principal de Code::Blocks, hay que dirigirse en la pestaña `Settings` y la opcion de `Compiler`
 * Estando ahi, dirigirse a la pestaña de `Toolchain Executables`, y colocar el compilador de `MSYS2` (entorno `UCRT64`), seleccionar OK una vez realizado el proceso.
   ![alt text](images/compilersettings.png)
 
