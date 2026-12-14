@@ -32,7 +32,7 @@ A continuacion, se presenta la configuración del entorno de desarrollo y compil
   **4.** En la terminal, ejecutar el siguiente comando:
 
   ```bash
-pacman -S mingw-w64-ucrt-x86_64-gcc
+  pacman -S mingw-w64-ucrt-x86_64-gcc
   ```
 
   ![alt text](images/Comando1.png)
