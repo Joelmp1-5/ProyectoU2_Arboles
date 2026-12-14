@@ -77,12 +77,14 @@ Al momento de crear la carpeta donde se ubicara el proyecto y poder hacer uso de
 <table>
   <tr>
     <td align="center">
-      <img src="images/compiler.png" alt="Compiler" width="380" />
+      <img src="images/compiler.png"
+      width="380" />
       <br />
       <sub>Instalación de MSYS2</sub>
     </td>
     <td align="center">
-      <img src="images/linker.png" alt="Linker" width="380" />
+      <img src="images/linker.png"
+      width="380" />
       <br />
       <sub>Terminal UCRT64</sub>
     </td>
@@ -96,5 +98,4 @@ Al momento de crear la carpeta donde se ubicara el proyecto y poder hacer uso de
 Una vez realizados todos los pasos anteriores, ya se puede compilar y ejecutar el proyecto sin problemas.
 
 ---
-
 **Video de referencia:** [www.youtube.com/watch?v=YKd7KIlsvgI&amp;t=402s](https://www.youtube.com/watch?v=YKd7KIlsvgI&t=402s)
