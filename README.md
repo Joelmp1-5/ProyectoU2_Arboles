@@ -77,12 +77,12 @@ Al momento de crear la carpeta donde se ubicara el proyecto y poder hacer uso de
 <table>
   <tr>
     <td align="center">
-      <img src="images/compiler.png" alt="Instalador de MSYS2" width="380" />
+      <img src="images/compiler.png" alt="Compiler" width="380" />
       <br />
       <sub>Instalación de MSYS2</sub>
     </td>
     <td align="center">
-      <img src="images/linker.png" alt="Terminal MSYS2 UCRT64" width="380" />
+      <img src="images/linker.png" alt="Linker" width="380" />
       <br />
       <sub>Terminal UCRT64</sub>
     </td>
