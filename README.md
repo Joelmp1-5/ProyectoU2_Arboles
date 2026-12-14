@@ -99,10 +99,6 @@ Al momento de crear la carpeta donde se ubicara el proyecto y poder hacer uso de
 * Estando ahi, dirigirse a la pestaña de `Toolchain Executables`, y colocar el compilador de `MSYS2` (entorno `UCRT64`), seleccionar OK una vez realizado el proceso.
   ![alt text](images/compilersettings.png)
 
-* Ahora, hay que dirigirse en la pestaña `Settings` y la opcion de `Compiler`
-* Estando ahi, dirigirse a la pestaña de `Toolchain Executables`, y colocar el compilador de `MSYS2` (entorno `UCRT64`), seleccionar OK una vez realizado el proceso.
-  ![alt text](images/compilersettings.png)
-
 Una vez realizados todos los pasos anteriores, ya se puede compilar y ejecutar el proyecto sin problemas.
 
 ---
