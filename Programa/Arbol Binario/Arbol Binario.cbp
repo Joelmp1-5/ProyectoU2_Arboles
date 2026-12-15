@@ -28,6 +28,8 @@
 			<Add library="winmm" />
 			<Add directory="../../../../../../../msys64/ucrt64/lib" />
 		</Linker>
+		<Unit filename="Arbol.h" />
+		<Unit filename="Interfaz.h" />
 		<Unit filename="main.cpp" />
 		<Extensions>
 			<lib_finder disable_auto="1" />

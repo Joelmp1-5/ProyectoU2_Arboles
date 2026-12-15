@@ -38,7 +38,7 @@
 
 1793700556 c:\msys64\ucrt64\include\winapifamily.h
 
-1797203887 c:\msys64\ucrt64\include\raygui.h
+1784585077 c:\msys64\ucrt64\include\raygui.h
 	"raylib.h"
 	<stdio.h>
 	<string.h>
@@ -100,4 +100,17 @@
 	<corecrt.h>
 	<corecrt_malloc.h>
 	<mm_malloc.h>
+
+1797346857 source:c:\users\luzma\onedrive\escritorio\proyectou2_arboles\programa\arbol binario\main.cpp
+	"Interfaz.h"
+
+1797356604 c:\users\luzma\onedrive\escritorio\proyectou2_arboles\programa\arbol binario\interfaz.h
+	<raylib.h>
+	<raygui.h>
+	<cstdlib>
+	"Arbol.h"
+
+1797356077 c:\users\luzma\onedrive\escritorio\proyectou2_arboles\programa\arbol binario\arbol.h
+	<raylib.h>
+	<string>
 
