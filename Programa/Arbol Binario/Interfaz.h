@@ -37,6 +37,176 @@ float filaY(float yPanel, int indiceFila, float margenSup, float altoFila, float
     return yPanel + margenSup + indiceFila * (altoFila + espacioFila);
 }
 
+void dibujarRecuadroRecorrido(
+    Nodo* nodos[],
+    int total,
+    int tipoRecorrido,
+    int indiceActivo,
+    bool animando,
+    bool& visible,
+    float anchoSidebar,
+    float anchoPanelArbol,
+    float& scrollX,
+    bool& arrastrandoScroll,
+    float& offsetArrastre
+) {
+    if (!visible) return;
+
+    float margen = 20.0f;
+    float altoCaja = 88.0f;
+    Rectangle caja = {
+        anchoSidebar + margen,
+        (float)GetScreenHeight() - (altoCaja + 15.0f),
+        anchoPanelArbol - (margen * 2.0f),
+        altoCaja
+    };
+
+    // Fondo y borde del recuadro
+    DrawRectangleRec(caja, Fade(SKYBLUE, 0.22f));
+    DrawRectangleLinesEx(caja, 2.0f, DARKBLUE);
+
+    const char* titulo = "Preorden (RID):";
+    if (tipoRecorrido == 1) titulo = "Inorden (IRD):";
+    else if (tipoRecorrido == 2) titulo = "Postorden (IDR):";
+
+    DrawText(titulo, (int)caja.x + 15, (int)caja.y + 10, 18, DARKBLUE);
+
+    // Boton para cerrar el recuadro cuando ya no se necesite
+    if (GuiButton((Rectangle){ caja.x + caja.width - 32, caja.y + 8, 24, 24 }, "X")) {
+        visible = false;
+        arrastrandoScroll = false;
+        return;
+    }
+
+    if (total == 0) {
+        DrawText("El arbol esta vacio.", (int)caja.x + 15, (int)caja.y + 38, 18, DARKGRAY);
+        return;
+    }
+
+    // Mientras anima, muestra hasta el nodo actual; al terminar, muestra todo el recorrido
+    int cantidadAMostrar = animando ? (indiceActivo + 1) : total;
+    if (cantidadAMostrar > total) cantidadAMostrar = total;
+
+    float paddingX = 15.0f;
+    Rectangle areaTexto = {
+        caja.x + paddingX,
+        caja.y + 34.0f,
+        caja.width - (paddingX * 2.0f),
+        32.0f
+    };
+
+    // Calcular ancho total del contenido a dibujar
+    int anchoFlecha = MeasureText("->", 16);
+    float anchoTotalContenido = 0.0f;
+    for (int i = 0; i < cantidadAMostrar; i++) {
+        const char* numTxt = TextFormat("%d", nodos[i]->valor);
+        anchoTotalContenido += (float)MeasureText(numTxt, 20) + 6.0f;
+        if (i < cantidadAMostrar - 1) {
+            anchoTotalContenido += (float)anchoFlecha + 6.0f;
+        }
+    }
+    anchoTotalContenido += 12.0f; // Margen final derecho
+
+    float maxScroll = anchoTotalContenido - areaTexto.width;
+    if (maxScroll < 0.0f) maxScroll = 0.0f;
+
+    // Auto-scroll hacia la derecha mientras anima para seguir al nodo actual
+    if (animando && maxScroll > 0.0f) {
+        scrollX = maxScroll;
+    }
+
+    // Scroll con la rueda del raton si el cursor esta sobre el recuadro
+    Vector2 mouse = GetMousePosition();
+    if (maxScroll > 0.0f && CheckCollisionPointRec(mouse, caja)) {
+        float wheel = GetMouseWheelMove();
+        if (wheel != 0.0f) {
+            scrollX -= wheel * 45.0f;
+        }
+    }
+
+    // Limitar scrollX a los bounds validos
+    if (scrollX < 0.0f) scrollX = 0.0f;
+    if (scrollX > maxScroll) scrollX = maxScroll;
+
+    // --- DIBUJO DEL TEXTO RECORTADO DENTRO DEL AREA ---
+    BeginScissorMode((int)areaTexto.x, (int)areaTexto.y, (int)areaTexto.width, (int)areaTexto.height);
+
+    int posX = (int)(areaTexto.x - scrollX);
+    int posY = (int)(areaTexto.y + 4.0f);
+
+    for (int i = 0; i < cantidadAMostrar; i++) {
+        const char* numTxt = TextFormat("%d", nodos[i]->valor);
+        int anchoNum = MeasureText(numTxt, 20);
+
+        // Resaltar solo el nodo actual mientras la animacion sigue activa
+        if (animando && i == indiceActivo) {
+            DrawRectangle(posX - 4, posY - 2, anchoNum + 8, 24, GOLD);
+            DrawRectangleLines(posX - 4, posY - 2, anchoNum + 8, 24, ORANGE);
+        }
+
+        DrawText(numTxt, posX, posY, 20, BLACK);
+        posX += anchoNum + 6;
+
+        if (i < cantidadAMostrar - 1) {
+            DrawText("->", posX, posY + 2, 16, GRAY);
+            posX += anchoFlecha + 6;
+        }
+    }
+
+    EndScissorMode();
+
+    // --- BARRA DE DESPLAZAMIENTO HORIZONTAL (SCROLLBAR) ---
+    if (maxScroll > 0.0f) {
+        Rectangle track = {
+            caja.x + paddingX,
+            caja.y + caja.height - 16.0f,
+            caja.width - (paddingX * 2.0f),
+            10.0f
+        };
+
+        float proporcion = areaTexto.width / anchoTotalContenido;
+        float thumbW = track.width * proporcion;
+        if (thumbW < 36.0f) thumbW = 36.0f;
+
+        float rangoThumb = track.width - thumbW;
+        float thumbX = track.x + (scrollX / maxScroll) * rangoThumb;
+        Rectangle thumb = { thumbX, track.y, thumbW, track.height };
+
+        // Interaccion con mouse para arrastrar o hacer clic en el carril
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            if (CheckCollisionPointRec(mouse, thumb)) {
+                arrastrandoScroll = true;
+                offsetArrastre = mouse.x - thumb.x;
+            } else if (CheckCollisionPointRec(mouse, track)) {
+                float nuevoThumbX = mouse.x - (thumbW * 0.5f);
+                if (nuevoThumbX < track.x) nuevoThumbX = track.x;
+                if (nuevoThumbX > track.x + rangoThumb) nuevoThumbX = track.x + rangoThumb;
+                scrollX = ((nuevoThumbX - track.x) / rangoThumb) * maxScroll;
+                arrastrandoScroll = true;
+                offsetArrastre = thumbW * 0.5f;
+            }
+        }
+
+        if (arrastrandoScroll) {
+            if (IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+                float nuevoThumbX = mouse.x - offsetArrastre;
+                if (nuevoThumbX < track.x) nuevoThumbX = track.x;
+                if (nuevoThumbX > track.x + rangoThumb) nuevoThumbX = track.x + rangoThumb;
+                scrollX = ((nuevoThumbX - track.x) / rangoThumb) * maxScroll;
+            } else {
+                arrastrandoScroll = false;
+            }
+        }
+
+        // Dibujo del carril y del thumb
+        DrawRectangleRounded(track, 0.5f, 6, Fade(GRAY, 0.35f));
+        Color colorThumb = (arrastrandoScroll || CheckCollisionPointRec(mouse, thumb)) ? DARKBLUE : Fade(BLUE, 0.75f);
+        DrawRectangleRounded(thumb, 0.5f, 6, colorThumb);
+    } else {
+        arrastrandoScroll = false;
+    }
+}
+
 void mostrarInterfaz() {
     char textoInsertar[95] = "Insertar nodo...";
     bool insertarEditMode = false;
@@ -77,6 +247,18 @@ void mostrarInterfaz() {
     int valorBuscado = 0;
     Nodo* nodoVisitandoAnim = nullptr;
     Nodo* nodoEncontradoAnim = nullptr;
+
+    // Variables de estado para el recorrido, su recuadro y el scrollbar
+    Nodo* nodosRecorrido[256];
+    int totalRecorrido = 0;
+    int tipoRecorridoMostrado = 0;
+    bool mostrarRecuadro = false;
+    bool animandoRecorrido = false;
+    int indiceAnimRecorrido = 0;
+    float timerRecorrido = 0.0f;
+    float scrollRecorridoX = 0.0f;
+    bool arrastrandoScrollRecorrido = false;
+    float offsetArrastreScroll = 0.0f;
 
     // Parámetros de diseño de paneles
     float anchoSidebar = 350.0f;
@@ -121,8 +303,10 @@ void mostrarInterfaz() {
         int h = altura(raiz);
         float sepY = (h > 4) ? 68.0f : 85.0f;
 
-        float inicioArbolY = (GetScreenHeight() * 0.5f) - (h * sepY * 0.5f);
-        if (inicioArbolY < 60.0f) inicioArbolY = 60.0f;
+        float altoDisponibleArbol = GetScreenHeight() - 105.0f;
+
+        float inicioArbolY = (altoDisponibleArbol * 0.45f) - (h * sepY * 0.5f);
+        if (inicioArbolY < 45.0f) inicioArbolY = 45.0f;
 
         float sepXInicial = 0.0f;
         if (h > 0) {
@@ -206,6 +390,23 @@ void mostrarInterfaz() {
             }
         }
 
+        // --- ACTUALIZACION DE ANIMACION DEL RECORRIDO (SIN BUCLE) ---
+        Nodo* nodoResaltadoRecorrido = nullptr;
+        if (mostrarRecuadro && animandoRecorrido && totalRecorrido > 0) {
+            timerRecorrido += GetFrameTime();
+            if (timerRecorrido >= 0.65f) { // Avanza de nodo cada 0.65 segundos
+                timerRecorrido = 0.0f;
+                indiceAnimRecorrido++;
+                if (indiceAnimRecorrido >= totalRecorrido) {
+                    animandoRecorrido = false; // Termina la animacion sin repetir
+                    TextCopy(mensajeInfo, "Recorrido finalizado");
+                }
+            }
+            if (animandoRecorrido) {
+                nodoResaltadoRecorrido = nodosRecorrido[indiceAnimRecorrido];
+            }
+        }
+
         animacionArbol(raiz, centroArbolX, inicioArbolY, sepXInicial, sepY);
 
         BeginDrawing();
@@ -227,7 +428,7 @@ void mostrarInterfaz() {
             GuiSetStyle(DEFAULT, LINE_COLOR, lineaOriginal);
 
             // Bloquear controles laterales mientras hay ventana emergente o animacion activa
-            if (mostrarPopupEliminar || faseAnimEliminar > 0 || animandoBusqueda) GuiLock();
+            if (mostrarPopupEliminar || faseAnimEliminar > 0 || animandoBusqueda || animandoRecorrido) GuiLock();
 
             // --- PANEL OPERACIONES ---
             GuiGroupBox((Rectangle){ panelX, yOperaciones, panelAncho, altoOperaciones }, "Operaciones");
@@ -252,6 +453,9 @@ void mostrarInterfaz() {
                 if (!insertarPlaceholder && textoInsertar[0] != '\0') {
                     nodoEncontradoAnim = nullptr;
                     mostrarTodosRojosBusqueda = false;
+                    mostrarRecuadro = false; // Ocultar recorrido anterior si cambia el arbol
+                    animandoRecorrido = false;
+                    arrastrandoScrollRecorrido = false;
                     totalPasosBusqueda = 0;
                     pasoActualBusqueda = 0;
                     int numero = atoi(textoInsertar);
@@ -283,6 +487,9 @@ void mostrarInterfaz() {
                 if (!eliminarPlaceholder && textoEliminar[0] != '\0') {
                     nodoEncontradoAnim = nullptr;
                     mostrarTodosRojosBusqueda = false;
+                    mostrarRecuadro = false; // Ocultar recorrido anterior si cambia el arbol
+                    animandoRecorrido = false;
+                    arrastrandoScrollRecorrido = false;
                     totalPasosBusqueda = 0;
                     pasoActualBusqueda = 0;
                     int numero = atoi(textoEliminar);
@@ -340,6 +547,9 @@ void mostrarInterfaz() {
                         pasoActualBusqueda = 0;
                         busquedaEncontrada = false;
                         mostrarTodosRojosBusqueda = false;
+                        mostrarRecuadro = false; // Ocultar recorrido si inicia busqueda
+                        animandoRecorrido = false;
+                        arrastrandoScrollRecorrido = false;
                         nodoVisitandoAnim = nullptr;
                         nodoEncontradoAnim = nullptr;
 
@@ -391,7 +601,33 @@ void mostrarInterfaz() {
                 tipoRecorrido = 2;
             }
 
-            GuiButton((Rectangle){ 230, yRec1, 100, altoFila }, "Recorrer");
+            if (GuiButton((Rectangle){ 230, yRec1, 100, altoFila }, "Recorrer")) {
+                // Limpiar resaltados previos de busqueda/eliminacion
+                nodoEncontradoAnim = nullptr;
+                mostrarTodosRojosBusqueda = false;
+                totalPasosBusqueda = 0;
+                pasoActualBusqueda = 0;
+
+                totalRecorrido = 0;
+                tipoRecorridoMostrado = tipoRecorrido;
+                scrollRecorridoX = 0.0f;
+                arrastrandoScrollRecorrido = false;
+
+                if (tipoRecorrido == 0) {
+                    preorden(raiz, nodosRecorrido, totalRecorrido, 256);
+                    TextCopy(mensajeInfo, "Mostrando Preorden (RID)");
+                } else if (tipoRecorrido == 1) {
+                    inorden(raiz, nodosRecorrido, totalRecorrido, 256);
+                    TextCopy(mensajeInfo, "Mostrando Inorden (IRD)");
+                } else if (tipoRecorrido == 2) {
+                    postorden(raiz, nodosRecorrido, totalRecorrido, 256);
+                    TextCopy(mensajeInfo, "Mostrando Postorden (IDR)");
+                }
+                indiceAnimRecorrido = 0;
+                timerRecorrido = 0.0f;
+                mostrarRecuadro = true;
+                animandoRecorrido = (totalRecorrido > 0);
+            }
 
             // --- PANEL DE INFORMACION ---
             GuiGroupBox((Rectangle){ panelX, yInformacion, panelAncho, altoInformacion }, "Informacion");
@@ -401,7 +637,10 @@ void mostrarInterfaz() {
             GuiUnlock();
 
             // --- DIBUJO DEL ARBOL EN EL SEGUNDO PANEL ---
-            Nodo* nodoAmarillo = animandoBusqueda ? nodoVisitandoAnim : nodoReemplazoAnim;
+            Nodo* nodoAmarillo = animandoBusqueda
+                ? nodoVisitandoAnim
+                : (animandoRecorrido ? nodoResaltadoRecorrido : nodoReemplazoAnim);
+
             Nodo** listaRojos = nullptr;
             int cantRojos = 0;
 
@@ -414,6 +653,21 @@ void mostrarInterfaz() {
             }
 
             dibujarArbolGrafico(raiz, nodoAmarillo, nodoObjetivoAnim, nodoEncontradoAnim, listaRojos, cantRojos);
+
+            // --- RECUADRO INFERIOR DE RECORRIDOS CON SCROLL ---
+            dibujarRecuadroRecorrido(
+                nodosRecorrido,
+                totalRecorrido,
+                tipoRecorridoMostrado,
+                indiceAnimRecorrido,
+                animandoRecorrido,
+                mostrarRecuadro,
+                anchoSidebar,
+                anchoPanelArbol,
+                scrollRecorridoX,
+                arrastrandoScrollRecorrido,
+                offsetArrastreScroll
+            );
 
             // --- VENTANA EMERGENTE PARA NODO CON 2 HIJOS ---
             if (mostrarPopupEliminar && nodoObjetivoAnim != nullptr) {
@@ -466,4 +720,3 @@ void mostrarInterfaz() {
 }
 
 #endif // INTERFAZ_H
-
