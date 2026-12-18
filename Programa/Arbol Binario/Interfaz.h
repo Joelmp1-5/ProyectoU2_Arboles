@@ -1204,6 +1204,14 @@ void mostrarInterfaz() {
                     int numero = atoi(textoInsertar);
                     valorAInsertar = numero;
                     valorObjetivoInfo = numero;
+                    
+                    bool arbolLleno = (contarNodos(raiz) >= MAX_NODOS && buscarNodo(raiz, numero) == nullptr);
+
+                    if (arbolLleno) {                                   // NUEVO
+                        modoInfo = INFO_GENERAL;
+                        TextCopy(mensajeInfo, "Maximo 31 nodos");
+                    } else if (raiz == nullptr) {                       // antes: if (raiz == nullptr)
+    
 
                     if (raiz == nullptr) {
                         raiz = insertarSinBalancear(raiz, numero);
