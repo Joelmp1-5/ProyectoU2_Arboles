@@ -1,6 +1,6 @@
 #ifndef ARBOL_H
 #define ARBOL_H
-
+#define MAX_NODOS 31
 #include <raylib.h>
 #include <string>
 #include <cmath>
@@ -36,6 +36,11 @@ struct AnimacionCreacionNodo {
     float progresoLinea; // 0.0f a 1.0f
     float progresoNodo;  // 0.0f a 1.0f
 };
+
+int contarNodos(Nodo* raiz) {
+    if (raiz == nullptr) return 0;
+    return 1 + contarNodos(raiz->izquierdo) + contarNodos(raiz->derecho);
+}
 
 int altura(Nodo* raiz) {
     if (raiz == nullptr) return -1;
